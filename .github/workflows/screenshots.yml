@@ -10,6 +10,8 @@ name: Store screenshots
 on:
   push:
     branches: [store-screenshots]
+    # Committing the chosen pictures (or docs) must not start another run.
+    paths-ignore: ['AppStore/**', 'docs/**', '**.md']
   workflow_dispatch:
 
 permissions:
