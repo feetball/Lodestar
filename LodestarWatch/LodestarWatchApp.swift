@@ -58,5 +58,15 @@ struct LodestarWatchApp: App {
                 try? await Task.sleep(for: .seconds(1))
             }
         }
+        #if DEBUG
+        // The review's `view=aim`: its message, sent again twice a second as the iPhone does while it aims.
+        .task {
+            guard let review = WatchReviewMode.current, review.content == .aim else { return }
+            while !Task.isCancelled {
+                if let message = review.aimMessage(sentAt: Date()) { aim.receive(message) }
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+        }
+        #endif
     }
 }

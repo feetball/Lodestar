@@ -1,0 +1,9 @@
+# The App Store screenshots of the Apple Watch app, for Tools/review/capture-watch.sh (format: name | arguments).
+# view=aim feeds the Aim page as if the iPhone were aiming (LodestarWatch/WatchReviewMode.swift).
+aim|view=aim pan=23.4 tilt=8.2 target=Andromeda_Galaxy
+aim-on-target|view=aim pan=0.3 tilt=0.2 state=onTarget target=Andromeda_Galaxy
+aim-night|view=aim pan=-14.6 tilt=21.3 target=Lagoon_Nebula night=1
+tonight|view=app date=2026-07-17T05:30:00Z
+tonight-moon|view=app date=2026-07-17T05:30:00Z scrollTo=moon
+tonight-core|view=app date=2026-07-17T05:30:00Z scrollTo=core
+tonight-event|view=app date=2026-07-17T05:30:00Z scrollTo=event
