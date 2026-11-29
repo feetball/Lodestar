@@ -6,12 +6,14 @@ import SwiftUI
 ///
 ///     -LodestarReview view=app date=2026-10-19T05:00:00Z place=36.0544,-112.1401,2130,America/Phoenix scrollTo=core
 ///
-/// `view` is `app` (the Tonight screen) or `complications` (the complication views at their sizes); `scrollTo` is the id of
-/// a section to scroll to (`dark`, `moon`, `core`, `event`, or `row0`, `row1`, ... of the complications); `type=large`
-/// uses a large text size. Unknown keys are ignored.
+/// `view` is `app` (the Tonight screen), `complications` (the complication views at their sizes) or `aim` (the Aim page,
+/// fed as if the iPhone were aiming); `scrollTo` is the id of a section to scroll to (`dark`, `moon`, `core`, `event`, or
+/// `row0`, `row1`, ... of the complications); `type=large` uses a large text size. With `view=aim`, `pan` and `tilt` are
+/// the degrees still to move, `state` is `far`, `close` or `onTarget`, `target` names the target (`_` for a space) and
+/// `night=1` turns the page red. Unknown keys are ignored.
 struct WatchReviewMode {
     enum Content: String {
-        case app, complications
+        case app, complications, aim
     }
 
     var content: Content
@@ -19,6 +21,8 @@ struct WatchReviewMode {
     var place: TonightPlace
     var scrollTo: String?
     var usesLargeType: Bool
+    /// The message the Aim page is fed with `view=aim` (its `sent` is replaced each time it is sent), else `nil`.
+    var aimTemplate: AimWristMessage?
 
     static let current: WatchReviewMode? = WatchReviewMode(arguments: ProcessInfo.processInfo.arguments)
 
@@ -46,6 +50,26 @@ struct WatchReviewMode {
         }
         scrollTo = values["scrollTo"]
         usesLargeType = values["type"] == "large"
+        if content == .aim {
+            let pan = values["pan"].flatMap(Double.init) ?? 23.4
+            let tilt = values["tilt"].flatMap(Double.init) ?? 8.2
+            aimTemplate = AimWristMessage(
+                sent: 0, pan: pan, tilt: tilt, separation: min(180, (pan * pan + tilt * tilt).squareRoot()),
+                state: values["state"].flatMap(AimWristMessage.State.init(rawValue:)) ?? .far,
+                isBelowHorizon: false, isNearZenith: false, isNight: values["night"] == "1",
+                targetName: (values["target"] ?? "Andromeda Galaxy").replacingOccurrences(of: "_", with: " "))
+        } else {
+            aimTemplate = nil
+        }
+    }
+
+    /// `aimTemplate` as sent at `date`, so that the Aim page takes it as the newest one; `nil` without `view=aim`.
+    func aimMessage(sentAt date: Date) -> AimWristMessage? {
+        guard let message = aimTemplate else { return nil }
+        return AimWristMessage(
+            sent: date.timeIntervalSince1970, pan: message.pan, tilt: message.tilt, separation: message.separation,
+            state: message.state, isBelowHorizon: message.isBelowHorizon, isNearZenith: message.isNearZenith,
+            isNight: message.isNight, targetName: message.targetName)
     }
 }
 

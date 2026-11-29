@@ -1,0 +1,176 @@
+# App Store screenshots: renders the store set of Tools/store/shots-*.txt in the Simulator on the newest iPhone Pro Max
+# (6.9-inch), the newest iPhone Pro (6.3-inch) and an Apple Watch, and uploads the pictures as artifacts. A person picks
+# the set, flattens it (no alpha channel) and puts it in AppStore/Screenshots (see AppStore/README.md).
+#
+# The build is a plain Debug build for the Simulator: screenshot mode (Lodestar/App/ScreenshotMode.swift,
+# Lodestar/Features/Review) and the watch's review mode (LodestarWatch/WatchReviewMode.swift) are Debug-only. The pictures
+# are taken by the review's capture scripts (Tools/review/capture.sh and capture-watch.sh).
+name: Store screenshots
+
+on:
+  push:
+    branches: [store-screenshots]
+    # Committing the chosen pictures (or docs) must not start another run.
+    paths-ignore: ['AppStore/**', 'docs/**', '**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select the newest Xcode
+        run: |
+          XCODE="$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)"
+          sudo xcode-select --switch "$XCODE"
+          xcodebuild -version
+          xcrun simctl list runtimes
+
+      - name: Build the app for the Simulator (Debug)
+        run: |
+          set +e
+          xcodebuild build \
+            -project Lodestar.xcodeproj \
+            -scheme Lodestar \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            SWIFT_OPTIMIZATION_LEVEL=-O \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet 2>&1 | tee "$RUNNER_TEMP/build.log"
+          status=${PIPESTATUS[0]}
+          set -e
+          echo "---- errors"
+          grep -E "error:" "$RUNNER_TEMP/build.log" | sort -u | head -60 || true
+          exit "$status"
+
+      - name: Pack the app
+        run: |
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Lodestar.app"
+          ls "$APP/Watch"
+          tar -C "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator" -cf "$RUNNER_TEMP/Lodestar.app.tar" Lodestar.app
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lodestar-app
+          path: ${{ runner.temp }}/Lodestar.app.tar
+          retention-days: 3
+          compression-level: 0
+
+  # The iPhone sizes App Store Connect asks for. The device is the newest of its kind on the runner.
+  iphone:
+    needs: build
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: iphone-6.9
+            pattern: '^iPhone [0-9]+ Pro Max \('
+          - name: iphone-6.3
+            pattern: '^iPhone [0-9]+ Pro \('
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select the newest Xcode
+        run: |
+          XCODE="$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)"
+          sudo xcode-select --switch "$XCODE"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lodestar-app
+          path: ${{ runner.temp }}/app
+
+      - name: Boot a Simulator and install the app
+        run: |
+          tar -C "$RUNNER_TEMP/app" -xf "$RUNNER_TEMP/app/Lodestar.app.tar"
+          RUNTIME="$(xcrun simctl list runtimes | grep -E '^iOS ' | tail -n 1 | sed -E 's/.* - //')"
+          DEVICE="$(xcrun simctl list devicetypes | grep -E '${{ matrix.pattern }}' \
+            | sed -E 's/.*\((com\.apple\.CoreSimulator\.SimDeviceType\.[^)]*)\)$/\1/' | sort -V | tail -n 1)"
+          echo "runtime $RUNTIME, device $DEVICE"
+          [ -n "$DEVICE" ] || { echo "error: no device type matches ${{ matrix.pattern }}" >&2; exit 1; }
+          UDID="$(xcrun simctl create store-${{ matrix.name }} "$DEVICE" "$RUNTIME")"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl ui "$UDID" appearance dark
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 \
+            --cellularMode active --cellularBars 4 --wifiBars 3
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/app/Lodestar.app"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+
+      - name: Capture
+        run: bash Tools/review/capture.sh "$UDID" "$RUNNER_TEMP/shots" Tools/store/shots-iphone.txt
+
+      - name: Sizes
+        if: always()
+        run: for f in "$RUNNER_TEMP"/shots/*.png; do sips -g pixelWidth -g pixelHeight -g hasAlpha "$f" | tr '\n' ' '; echo; done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: shots-${{ matrix.name }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 14
+
+  # The Apple Watch app: an Ultra (49 mm) if the runner has one, otherwise the newest 46 mm Series.
+  watch:
+    needs: build
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select the newest Xcode
+        run: |
+          XCODE="$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)"
+          sudo xcode-select --switch "$XCODE"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lodestar-app
+          path: ${{ runner.temp }}/app
+
+      - name: Boot a watch and install the watch app
+        run: |
+          tar -C "$RUNNER_TEMP/app" -xf "$RUNNER_TEMP/app/Lodestar.app.tar"
+          RUNTIME="$(xcrun simctl list runtimes | grep -E '^watchOS ' | tail -n 1 | sed -E 's/.* - //')"
+          pick() {
+            xcrun simctl list devicetypes | grep -E "$1" \
+              | sed -E 's/.*\((com\.apple\.CoreSimulator\.SimDeviceType\.[^)]*)\)$/\1/' | sort -V | tail -n 1
+          }
+          DEVICE="$(pick '^Apple Watch Ultra [0-9]+ \(49mm\)')"
+          [ -n "$DEVICE" ] || DEVICE="$(pick '^Apple Watch Series [0-9]+ \(46mm\)')"
+          echo "runtime $RUNTIME, device $DEVICE"
+          [ -n "$DEVICE" ] || { echo "error: no Apple Watch device type found" >&2; exit 1; }
+          UDID="$(xcrun simctl create store-watch "$DEVICE" "$RUNTIME")"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl status_bar "$UDID" override --time 9:41 || echo "note: no status bar override on this watch"
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/app/Lodestar.app/Watch/LodestarWatch.app"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+
+      - name: Capture
+        run: bash Tools/review/capture-watch.sh "$UDID" "$RUNNER_TEMP/shots" Tools/store/shots-watch.txt
+
+      - name: Sizes
+        if: always()
+        run: for f in "$RUNNER_TEMP"/shots/*.png; do sips -g pixelWidth -g pixelHeight -g hasAlpha "$f" | tr '\n' ' '; echo; done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: shots-watch
+          path: ${{ runner.temp }}/shots
+          retention-days: 14

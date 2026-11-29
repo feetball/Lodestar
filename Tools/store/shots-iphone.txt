@@ -1,0 +1,14 @@
+# The App Store screenshots, for Tools/review/capture.sh (format: name | modes | launch arguments | options).
+# The Grand Canyon on a moonless July night (22:30 local time), as in the screenshots of 1.0. The arguments after the
+# script's own ones win, so the date and pointing here replace its review defaults.
+# More screens are taken than the store needs (it takes up to ten); the set is chosen from them by eye.
+aim|d|tab=aim date=2026-07-17T05:30:00Z target=special.galacticCenter pointing=166,12|pages=1
+tonight|d|tab=tonight date=2026-07-17T05:30:00Z|pages=8
+sky|d|tab=sky date=2026-07-17T05:30:00Z target=special.galacticCenter|pages=1
+objects|d|tab=objects date=2026-07-17T05:30:00Z target=special.galacticCenter|pages=1
+night|n|tab=aim date=2026-07-17T05:30:00Z target=dso.M8 pointing=162,17|pages=1
+meteors|d|screen=event-meteorShower date=2026-07-17T05:30:00Z|pages=2
+# GoTo: the simulated mount on the Milky Way core, slewing and ready, and its sheet.
+aim-mount-slewing|d|screen=aim-mount-slewing date=2026-07-17T05:30:00Z target=special.galacticCenter pointing=166,12|pages=1
+aim-mount|d|screen=aim-mount date=2026-07-17T05:30:00Z target=special.galacticCenter pointing=166,12|pages=1
+mount|d|screen=mount-sheet date=2026-07-17T05:30:00Z target=special.galacticCenter pointing=166,12|pages=1
