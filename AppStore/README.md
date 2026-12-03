@@ -22,4 +22,5 @@ copied here. `Tools/capture_screenshots.sh` does the 1.0 set on a Mac.
 
 The app icon is not uploaded separately; App Store Connect takes it from the build.
 
-The listing has no What's New text: iOS ships these features as version 1.0. Write it when an update is submitted.
+`whats_new` is the What's New text of the version being submitted (1.0.1: the Aim screen's panels can be hidden).
+Version 1.0 had none. Replace it for every update; App Store Connect asks for it on each new version.

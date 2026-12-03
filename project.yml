@@ -109,7 +109,7 @@ targets:
         LD_RUNPATH_SEARCH_PATHS:
           - $(inherited)
           - "@executable_path/Frameworks"
-        MARKETING_VERSION: "1.0"
+        MARKETING_VERSION: "1.0.1"
         PRODUCT_BUNDLE_IDENTIFIER: net.kuecker.Lodestar
         PRODUCT_NAME: $(TARGET_NAME)
         SDKROOT: iphoneos
@@ -150,7 +150,7 @@ targets:
           - $(inherited)
           - "@executable_path/Frameworks"
           - "@executable_path/../../Frameworks"
-        MARKETING_VERSION: "1.0"
+        MARKETING_VERSION: "1.0.1"
         PRODUCT_BUNDLE_IDENTIFIER: net.kuecker.Lodestar.Widgets
         PRODUCT_NAME: $(TARGET_NAME)
         SDKROOT: iphoneos
@@ -194,7 +194,7 @@ targets:
         LD_RUNPATH_SEARCH_PATHS:
           - $(inherited)
           - "@executable_path/Frameworks"
-        MARKETING_VERSION: "1.0"
+        MARKETING_VERSION: "1.0.1"
         PRODUCT_BUNDLE_IDENTIFIER: net.kuecker.Lodestar.watchkitapp
         PRODUCT_NAME: $(TARGET_NAME)
         SDKROOT: watchos
@@ -233,7 +233,7 @@ targets:
           - $(inherited)
           - "@executable_path/Frameworks"
           - "@executable_path/../../Frameworks"
-        MARKETING_VERSION: "1.0"
+        MARKETING_VERSION: "1.0.1"
         PRODUCT_BUNDLE_IDENTIFIER: net.kuecker.Lodestar.watchkitapp.Widgets
         PRODUCT_NAME: $(TARGET_NAME)
         SDKROOT: watchos
