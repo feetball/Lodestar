@@ -11,6 +11,10 @@ sky-target|dn|tab=sky target=special.galacticCenter|
 # name; az 149, alt 51 is a degree from Saturn at the time and place of capture.sh (the Moon is at az 224, alt 17).
 aim-look|dn|tab=aim|
 aim-look-named|dn|tab=aim pointing=149,51|
+# Aim with a target, and the same with the cards and buttons put away (TestFlight feedback: the target's card covered
+# the reticle). Pointing at the pole (altitude 36 here) puts the reticle on target, under the card.
+aim-target|dn|tab=aim target=special.ncp pointing=0,36|
+aim-panel-hidden|dn|tab=aim target=special.ncp pointing=0,36 panel=hidden|
 # Events
 events-calendar|dn|screen=events-calendar|pages=4
 event-meteorShower|dn|screen=event-meteorShower|pages=4

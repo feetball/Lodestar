@@ -9,7 +9,7 @@ import LodestarKit
 ///         site=Grand_Canyon tz=America/Phoenix target=special.galacticCenter pointing=171,17 night=0
 ///
 /// The visual review adds `screen=<name>` (a sub-screen or sheet, see `ReviewScreen`), `comets=0|1` (add the comets of
-/// `ReviewFixtures`; on by default with `screen=`), `online=1` (satellites and a cloud forecast in place of the downloads) and `review=1` (run the review driver, which pages the screen and
+/// `ReviewFixtures`; on by default with `screen=`), `online=1` (satellites and a cloud forecast in place of the downloads), `panel=hidden` (the Aim screen with its cards and buttons put away) and `review=1` (run the review driver, which pages the screen and
 /// reports its state, without a `screen=`). Unknown keys are ignored and an unknown screen name is no screen. Without
 /// `target=` the Aim screen has no target and looks around freely, at the `pointing=` it is given.
 struct ScreenshotMode {
@@ -32,6 +32,8 @@ struct ScreenshotMode {
     var addsOnlineData: Bool
     /// Whether the review driver runs (it pages the screen and reports its state for the capture script).
     var runsReviewDriver: Bool
+    /// Whether the Aim screen starts with its cards and buttons put away (`panel=hidden`).
+    var hidesAimPanel: Bool
 
     static let current: ScreenshotMode? = ScreenshotMode(arguments: ProcessInfo.processInfo.arguments)
 
@@ -60,6 +62,7 @@ struct ScreenshotMode {
         addsFixtureComets = values["comets"] == "1" || (values["screen"] != nil && values["comets"] != "0")
         addsOnlineData = values["online"] == "1" || (screen?.needsOnlineData ?? false)
         runsReviewDriver = values["review"] == "1" || values["screen"] != nil
+        hidesAimPanel = values["panel"] == "hidden"
     }
 }
 #endif

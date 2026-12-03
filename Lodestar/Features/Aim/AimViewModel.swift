@@ -55,6 +55,9 @@ final class AimViewModel {
     private(set) var previewOffset: TimeInterval = 0
     /// Whether the time bar above the controls is showing.
     private(set) var isTimeBarOpen = false
+    /// Whether the cards and the buttons at the bottom are slid out of the way, so the reticle and the sky behind them
+    /// can be seen. Kept here, not in the display, so it survives the display turning with the phone.
+    private(set) var isPanelHidden = false
 
     @ObservationIgnored private var hasHUDRotation = false
     /// Whether the engine is leading the guidance to a satellite.
@@ -79,6 +82,10 @@ final class AimViewModel {
         virtualFieldOfView = range.contains(stored) ? stored : AimProjectionFactory.defaultVirtualFieldOfView
         let storedZoom = UserDefaults.standard.double(forKey: Self.cameraZoomKey)
         requestedCameraZoom = (1...CameraEngine.maximumZoom).contains(storedZoom) ? storedZoom : 1
+        #if DEBUG
+        // The visual review photographs the screen with the panels put away (`panel=hidden`).
+        isPanelHidden = ScreenshotMode.current?.hidesAimPanel ?? false
+        #endif
     }
 
     // MARK: Derived state
@@ -280,6 +287,14 @@ final class AimViewModel {
     /// Shows or hides the time bar. Hiding it does not end a preview; the chip at the top does that.
     func toggleTimeBar() {
         isTimeBarOpen.toggle()
+    }
+
+    // MARK: Panels
+
+    /// Slides the cards and the buttons out of the way, or brings them back. Nothing they show stops: a preview, a
+    /// mosaic or a followed satellite goes on, the arrow still leads to it, and a preview keeps its chip at the top.
+    func togglePanel() {
+        isPanelHidden.toggle()
     }
 
     /// Moves the previewed moment by `step`, from now when the sky is live; a step back to now ends the preview.
