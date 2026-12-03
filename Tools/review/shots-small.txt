@@ -5,6 +5,9 @@ settings|n|tab=settings online=1|pages=8
 # Aim without a target (see shots-iphone-1.txt): the second names Saturn, which gives the panel its two-button row.
 aim-look|n|tab=aim|
 aim-look-named|n|tab=aim pointing=149,51|
+# Aim with a target, with and without its cards and buttons (see shots-iphone-1.txt).
+aim-target|n|tab=aim target=special.ncp pointing=0,36|
+aim-panel-hidden|n|tab=aim target=special.ncp pointing=0,36 panel=hidden|
 events-calendar|n|screen=events-calendar|pages=4
 event-meteorShower|n|screen=event-meteorShower|pages=5
 comets-list|n|screen=comets-list|pages=3
